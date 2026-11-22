@@ -63,7 +63,6 @@ class PointCloudAccumulator : public rclcpp::Node {
             get_parameter("pointcloud.max_scans").as_int());
 
         // Initialize point cloud buffer
-        buff_ = rla::PointCloudBuffer();
 
         rla::utils::PointCloudOrganizationParams params;
         params.azim_res_rad = (float)DEG2RAD(
@@ -201,7 +200,16 @@ class PointCloudAccumulator : public rclcpp::Node {
             if (is_new_sweep.load()) {
                 is_new_sweep.store(false);
             }
+            if (buff_.getNumLayers() == 0) {
+                RCLCPP_INFO(this->get_logger(),
+                            "Setting new starting time for buffer.");
+
+                buff_.setStartingTimestamp(
+                    rla::utils::fromROS2(msg.header.stamp));
+            }
             buff_.addScan(msg, scan_duration, lidar_tform);
+            RCLCPP_INFO(this->get_logger(), "Added new scan %u to buffer",
+                        buff_.getNumLayers());
 
             bool trigger_fired = is_new_sweep.exchange(false);
             bool count_exceeded = buff_.getNumLayers() > max_num_scans_;

@@ -1,41 +1,41 @@
 #include "rotating_lidar_accumulator/point_cloud_buffer.hpp"
 
+#include <iostream>
+
+#include "rotating_lidar_accumulator/utils/conversion_ros2.hpp"
+
 namespace rla {
 
-PointCloudBuffer::PointCloudBuffer()
-    : PointCloudBuffer(Eigen::Transform<float, 3, Eigen::Affine>::Identity(),
-                       Eigen::Vector3f(0.0f, 1.0f, 0.0f)) {
-    reset();
-}
-
-PointCloudBuffer::PointCloudBuffer(
-    const Eigen::Transform<float, 3, Eigen::Affine>& lidar_offset,
-    const Eigen::Vector3f& turret_axis)
-    : lidar_offset_(lidar_offset), turret_axis_(turret_axis) {
-    reset();
-}
-
-void PointCloudBuffer::addScan(const sensor_msgs::msg::LaserScan& msg,
-                               uint32_t scan_duration, float angle_rad) {
+bool PointCloudBuffer::addScan(const sensor_msgs::msg::LaserScan& msg,
+                               uint32_t scan_duration,
+                               const Eigen::Affine3f& lidar_pose) {
     utils::ScanInfo info;
     info.rel_scan_start = scan_duration * static_cast<uint32_t>(idx_);
     info.ring_id = static_cast<uint16_t>(idx_);
     info.scan_duration = scan_duration;
-    ScanLayer scan(msg, lidar_offset_, turret_axis_, angle_rad, info);
-    scans_.emplace_back(std::move(scan));
+    std::cout << "Converting scan" << std::endl;
+    auto cloud = utils::convertLaserScanToPointCloud(msg, info);
+    if (!cloud) {
+        std::cout << "Failed converting scan" << std::endl;
+        return false;
+    }
+    std::cout << "Creating layer scan" << std::endl;
+    auto layer = ScanLayer::create(std::move(*cloud), lidar_pose);
+    if (!layer) {
+        std::cout << "Failed creating layer scan" << std::endl;
+        return false;
+    }
+    // Scans are added in sequence, use the current pose to apply interpolation
+    // to the scan as it provides the pose of the last point.
+    std::cout << "Interpolating last layer" << std::endl;
+    if (!scans_.empty()) {
+        scans_.back().interpolateCloud(lidar_pose);
+    }
+    std::cout << "Adding new layer" << std::endl;
+    scans_.emplace_back(std::move(*layer));
     ++idx_;
-}
-
-void PointCloudBuffer::addScan(
-    const sensor_msgs::msg::LaserScan& msg, uint32_t scan_duration,
-    Eigen::Transform<float, 3, Eigen::Affine>& lidar_pose) {
-    utils::ScanInfo info;
-    info.rel_scan_start = scan_duration * static_cast<uint32_t>(idx_);
-    info.ring_id = static_cast<uint16_t>(idx_);
-    info.scan_duration = scan_duration;
-    ScanLayer scan(msg, lidar_pose, info);
-    scans_.emplace_back(std::move(scan));
-    ++idx_;
+    std::cout << "Finished addScan" << std::endl;
+    return true;
 }
 
 /*
@@ -69,13 +69,15 @@ pcl::PointCloud<core::PointXYZIRT>::Ptr PointCloudBuffer::getTotalPointcloud() {
     // Estimate total size and reserve space to optimize performance
     size_t total_points = 0;
     for (const auto& scan_layer : scans_) {
-        total_points += scan_layer.getNumPoints();
+        total_points += scan_layer.size();
     }
     merged_pointcloud->reserve(total_points);
 
     // Merge all point clouds (scans) from the buffer
     for (auto& scan_layer : scans_) {
-        *merged_pointcloud += *(scan_layer.getPointCloud());
+        if (scan_layer.isInterpolated()) {
+            *merged_pointcloud += scan_layer.cloud();
+        }
     }
     return merged_pointcloud;
 }
@@ -94,7 +96,7 @@ sensor_msgs::msg::PointCloud2 PointCloudBuffer::getTotalPointcloudROS(
     } else {
         pcl::toROSMsg(*pc, cloud_msg);
     }
-    cloud_msg.header.stamp = getScanTime(0);
+    cloud_msg.header.stamp = utils::toROS2(stamp_);
     cloud_msg.header.frame_id = frame_id;
     return cloud_msg;
 }

@@ -1,71 +1,74 @@
 #include "rotating_lidar_accumulator/scan_layer.hpp"
 
-#include <pcl_conversions/pcl_conversions.h>
-
-#include "rotating_lidar_accumulator/utils/conversion_ros2.hpp"
-
+#include <algorithm>
+#include <cassert>
 namespace rla {
 
 namespace {
 
-Eigen::Affine3f makeLidarPose(const Eigen::Affine3f& lidar_offset,
-                              const Eigen::Vector3f& rotation_axis,
-                              float angle_rad) {
-    return lidar_offset *
-           Eigen::AngleAxisf(angle_rad, rotation_axis.normalized());
+Eigen::Affine3f blend(const Eigen::Affine3f& lo, const Eigen::Affine3f& hi,
+                      uint32_t t_lo, uint32_t t_hi, uint32_t t) {
+    if (t_hi == t_lo) {
+        return lo;
+    }
+    // Caller guarantees lo.stamp < hi.stamp, so the denominator is > 0.
+    assert(t_lo < t_hi);
+    const float ratio = static_cast<float>(static_cast<double>((t - t_lo)) /
+                                           static_cast<double>((t_hi - t_lo)));
+
+    const Eigen::Quaternionf q_lo(lo.linear());
+    const Eigen::Quaternionf q_hi(hi.linear());
+
+    Eigen::Affine3f out = Eigen::Affine3f::Identity();
+    out.linear() = q_lo.slerp(ratio, q_hi).toRotationMatrix();
+    out.translation() =
+        lo.translation() + ratio * (hi.translation() - lo.translation());
+    return out;
+}
+
+void transformInPlace(core::PointXYZIRT& p, const Eigen::Affine3f& pose) {
+    const Eigen::Vector3f r = pose * Eigen::Vector3f(p.x, p.y, p.z);
+    p.x = r.x();
+    p.y = r.y();
+    p.z = r.z();
 }
 
 }  // namespace
 
-ScanLayer::ScanLayer(
-    const sensor_msgs::msg::LaserScan& scan_msg,
-    const Eigen::Transform<float, 3, Eigen::Affine>& lidar_pose,
-    const utils::ScanInfo& info)
-    : timestamp_(scan_msg.header.stamp) {
-    auto cloud = utils::convertLaserScanToPointCloud(scan_msg, info);
-    if (!cloud) {
-        throw std::runtime_error("Could not convert scan into point cloud.");
+std::optional<ScanLayer> ScanLayer::create(
+    pcl::PointCloud<core::PointXYZIRT>&& scan,
+    const Eigen::Affine3f& lidar_pose) {
+    if (scan.empty()) {
+        return std::nullopt;
     }
-    pc_ = std::make_shared<pcl::PointCloud<core::PointXYZIRT>>(*cloud);
+    const auto [min_it, max_it] = std::minmax_element(
+        scan.begin(), scan.end(),
+        [](const auto& a, const auto& b) { return a.t < b.t; });
 
-    // Transform the lidar scan with a single transformation that already takes
-    // into account for the rotation of the lidar.
-    pcl::transformPointCloud(*pc_, *pc_, lidar_pose);
-}
-
-ScanLayer::ScanLayer(
-    const sensor_msgs::msg::LaserScan& scan_msg,
-    const Eigen::Transform<float, 3, Eigen::Affine>& lidar_offset,
-    const Eigen::Vector3f& rotation_axis, float angle_rad,
-    const utils::ScanInfo& info)
-    : ScanLayer(scan_msg, makeLidarPose(lidar_offset, rotation_axis, angle_rad),
-                info) {}
-
-ScanLayer::ScanLayer(const ScanLayer& other)
-    : timestamp_(other.timestamp_),
-      pc_(std::make_shared<pcl::PointCloud<core::PointXYZIRT>>(*other.pc_)) {}
-
-ScanLayer& ScanLayer::operator=(const ScanLayer& other) {
-    if (this != &other) {
-        // Deep copy of the point cloud
-        timestamp_ = other.timestamp_;
-        pc_ = std::make_shared<pcl::PointCloud<core::PointXYZIRT>>(*other.pc_);
+    // Every t must lie within [front.t, back.t].
+    if (scan.front().t != min_it->t || scan.back().t != max_it->t) {
+        return std::nullopt;
     }
-    return *this;
+
+    return ScanLayer(std::move(scan), lidar_pose);
 }
 
-ScanLayer::ScanLayer(ScanLayer&& other) noexcept
-    : timestamp_(std::move(other.timestamp_)),
-      pc_(std::move(other.pc_))  // Transfers ownership of the point cloud
-{
-    // The "other" object is now empty or in a valid but unspecified state.
-}
+ScanLayer::ScanLayer(pcl::PointCloud<core::PointXYZIRT>&& scan,
+                     const Eigen::Affine3f& lidar_pose)
+    : cloud_(std::move(scan)), pose_(lidar_pose) {}
 
-ScanLayer& ScanLayer::operator=(ScanLayer&& other) noexcept {
-    if (this != &other) {  // Check for self-assignment
-        timestamp_ = std::move(other.timestamp_);
-        pc_ = std::move(other.pc_);  // Transfers ownership
+void ScanLayer::interpolateCloud(const Eigen::Affine3f& pose_end) {
+    // Guard against double interpolation as it is not intended.
+    if (is_interpolated_) {
+        return;
     }
-    return *this;
+    const uint32_t t_lo = this->startTime();
+    const uint32_t t_hi = this->endTime();
+    for (auto& p : cloud_) {
+        const auto point_pose = blend(pose_, pose_end, t_lo, t_hi, p.t);
+        transformInPlace(p, point_pose);
+    }
+    is_interpolated_ = true;
 }
+
 }  // namespace rla
