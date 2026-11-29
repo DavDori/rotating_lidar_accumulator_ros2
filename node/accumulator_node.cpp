@@ -26,19 +26,20 @@
 class AccumulatorNode : public rclcpp::Node {
    public:
     AccumulatorNode() : Node("accumulator_node") {
-        declare_parameter("mech.lidar_frame_id", "trip/lidar_pitch_link");
         declare_parameter("topic.in.scan", "/scan");
         declare_parameter("topic.out.cloud", "/turret/cloud");
 
-        declare_parameter("pointcloud.frame_id", "lidar_base");
+        declare_parameter("topic.in.lidar_frame_id", "trip/lidar_pitch_link");
+        declare_parameter("pointcloud.base_frame_id", "lidar_base");
+
         declare_parameter("pointcloud.max_scans", 4);
 
         std::string topic_in_scan = get_parameter("topic.in.scan").as_string();
         std::string topic_out_cloud =
             get_parameter("topic.out.cloud").as_string();
 
-        lidar_frame_id_ = get_parameter("mech.lidar_frame_id").as_string();
-        base_frame_id_ = get_parameter("pointcloud.frame_id").as_string();
+        lidar_frame_id_ = get_parameter("topic.in.lidar_frame_id").as_string();
+        base_frame_id_ = get_parameter("pointcloud.base_frame_id").as_string();
 
         max_num_scans_ = static_cast<uint16_t>(
             get_parameter("pointcloud.max_scans").as_int());
