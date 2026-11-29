@@ -2,7 +2,7 @@
 
 #include <vector>
 
-namespace rla::utils {
+namespace sa::utils {
 
 [[nodiscard]] std::vector<float> convToFloat(const std::vector<double>& input);
 

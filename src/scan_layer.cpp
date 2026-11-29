@@ -1,8 +1,8 @@
-#include "rotating_lidar_accumulator/scan_layer.hpp"
+#include "scan_accumulator/scan_layer.hpp"
 
 #include <algorithm>
 #include <cassert>
-namespace rla {
+namespace sa {
 
 namespace {
 
@@ -71,4 +71,4 @@ void ScanLayer::interpolateCloud(const Eigen::Affine3f& pose_end) {
     is_interpolated_ = true;
 }
 
-}  // namespace rla
+}  // namespace sa

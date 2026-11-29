@@ -17,14 +17,14 @@ def generate_launch_description():
     )
 
     rviz_config_path = os.path.join(
-		get_package_share_directory('rotating_lidar_accumulator'),
+		get_package_share_directory('scan_accumulator'),
 		'config',
 		'rviz_config.rviz'
 	)
 
     # Get the package config directory
     config_dir = os.path.join(
-        get_package_share_directory('rotating_lidar_accumulator'),
+        get_package_share_directory('scan_accumulator'),
         'config'
     )
 
@@ -37,7 +37,7 @@ def generate_launch_description():
     return LaunchDescription([
         config_file_arg,
         launch_ros.actions.Node(
-            package='rotating_lidar_accumulator',
+            package='scan_accumulator',
             executable='accumulator',
             output='screen',
             parameters=[param_config_path]  # Load parameters from the selected YAML file

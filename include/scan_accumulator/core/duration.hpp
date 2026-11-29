@@ -5,7 +5,7 @@
 #include <iomanip>
 #include <ostream>
 
-namespace rla::core {
+namespace sa::core {
 
 constexpr int64_t BILLION = 1'000'000'000LL;
 
@@ -68,4 +68,4 @@ class Duration {
     void print() const;
 };
 
-}  // namespace rla::core
+}  // namespace sa::core

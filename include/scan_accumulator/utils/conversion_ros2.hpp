@@ -9,11 +9,11 @@
 #include <optional>
 #include <sensor_msgs/msg/laser_scan.hpp>
 
-#include "rotating_lidar_accumulator/core/custom_point_type.hpp"
-#include "rotating_lidar_accumulator/core/duration.hpp"
-#include "rotating_lidar_accumulator/core/timestamp.hpp"
+#include "scan_accumulator/core/custom_point_type.hpp"
+#include "scan_accumulator/core/duration.hpp"
+#include "scan_accumulator/core/timestamp.hpp"
 
-namespace rla::utils {
+namespace sa::utils {
 
 /**
  * @brief Collection of informations needed for the conversion that are not in
@@ -65,4 +65,4 @@ struct ScanInfo {
 convertLaserScanToPointCloud(const sensor_msgs::msg::LaserScan& scan_msg,
                              const ScanInfo& info);
 
-}  // namespace rla::utils
+}  // namespace sa::utils

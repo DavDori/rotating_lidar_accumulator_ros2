@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
 <package format="3">
-  <name>rotating_lidar_accumulator</name>
+  <name>scan_accumulator</name>
   <version>0.0.0</version>
   <description>Collects scans from a rotating 2D LiDAR and returns a 3D point cloud</description>
   <maintainer email="davidedorigoni@gmail.com">DavDori</maintainer>

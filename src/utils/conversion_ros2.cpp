@@ -1,8 +1,8 @@
-#include "rotating_lidar_accumulator/utils/conversion_ros2.hpp"
+#include "scan_accumulator/utils/conversion_ros2.hpp"
 
 #include <cmath>
 
-namespace rla::utils {
+namespace sa::utils {
 
 namespace {
 
@@ -72,4 +72,4 @@ std::optional<pcl::PointCloud<core::PointXYZIRT>> convertLaserScanToPointCloud(
     return pcl_cloud;
 }
 
-}  // namespace rla::utils
+}  // namespace sa::utils

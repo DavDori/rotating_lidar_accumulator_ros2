@@ -4,7 +4,7 @@
 
 #include <cstdint>
 
-namespace rla::core {
+namespace sa::core {
 
 struct PointXYZIRT {
     PCL_ADD_POINT4D
@@ -15,10 +15,10 @@ struct PointXYZIRT {
                  //!< is 71m.
 } EIGEN_ALIGN16;
 
-}  // namespace rla::core
+}  // namespace sa::core
 
 POINT_CLOUD_REGISTER_POINT_STRUCT(
-    rla::core::PointXYZIRT,
+    sa::core::PointXYZIRT,
     (float, x, x)(float, y, y)(float, z, z)(float, intensity,
                                             intensity)(uint16_t, ring,
                                                        ring)(uint32_t, t, t))

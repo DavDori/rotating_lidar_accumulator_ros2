@@ -8,9 +8,9 @@
 #include <cstdint>
 #include <optional>
 
-#include "rotating_lidar_accumulator/core/custom_point_type.hpp"
+#include "scan_accumulator/core/custom_point_type.hpp"
 
-namespace rla {
+namespace sa {
 class ScanLayer {
     using Affine = Eigen::Transform<float, 3, Eigen::Affine>;
 
@@ -107,4 +107,4 @@ class ScanLayer {
     Eigen::Affine3f pose_;  //!< Transformation of the lidar turret at which the
                             //!< first point in the scan was recorded.
 };
-}  // namespace rla
+}  // namespace sa

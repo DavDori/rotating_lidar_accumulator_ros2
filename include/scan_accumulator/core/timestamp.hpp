@@ -5,9 +5,9 @@
 #include <iomanip>
 #include <ostream>
 
-#include "rotating_lidar_accumulator/core/duration.hpp"
+#include "scan_accumulator/core/duration.hpp"
 
-namespace rla::core {
+namespace sa::core {
 
 class Timestamp {
    private:
@@ -85,4 +85,4 @@ class Timestamp {
     void print() const;
 };
 
-}  // namespace rla::core
+}  // namespace sa::core

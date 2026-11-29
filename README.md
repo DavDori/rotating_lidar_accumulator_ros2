@@ -34,7 +34,7 @@ In the **conf0** configuration, the LiDAR is tilted of a 15 degrees and rotates 
 Launch the node using the parameters in `config/conf0.yaml`:
 
 ```bash
-ros2 launch rotating_lidar_accumulator accumulator_conf0.launch.py
+ros2 launch scan_accumulator accumulator_conf0.launch.py
 ```
 
 ### Launch with `conf1` Mode
@@ -49,7 +49,7 @@ In the **conf1** configuration, the LiDAR rotates along the x-axis in a up-and-d
 To launch the node with the parameters in `config/conf1.yaml`, run:
 
 ```bash
-ros2 launch rotating_lidar_accumulator accumulator_conf1.launch.py
+ros2 launch scan_accumulator accumulator_conf1.launch.py
 ```
 
 ## Parameters

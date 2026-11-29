@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.5)
-project(rotating_lidar_accumulator)
+project(scan_accumulator)
 
 # Default to C99
 if(NOT CMAKE_C_STANDARD)
@@ -63,24 +63,24 @@ ament_target_dependencies(${PROJECT_NAME}_lib
   rclcpp
 )
 
-add_executable(accumulator node/accumulator.cpp)
-target_link_libraries(accumulator
+add_executable(accumulator_node node/accumulator_node.cpp)
+target_link_libraries(accumulator_node
   ${PROJECT_NAME}_lib
 )
 
-ament_target_dependencies(accumulator
+ament_target_dependencies(accumulator_node
   PCL
   pcl_conversions
   pcl_ros
 )
 
-target_include_directories(accumulator PUBLIC
+target_include_directories(accumulator_node PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include>
 )
 
 install(TARGETS
-  accumulator
+  accumulator_node
   DESTINATION lib/${PROJECT_NAME}
 )
 

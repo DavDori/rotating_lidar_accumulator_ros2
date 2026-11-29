@@ -10,8 +10,8 @@
     }
   },
   "remoteUser": "dev",
-  "workspaceFolder": "/workspace/src/rotating_lidar_accumulator",
-  "workspaceMount": "source=${localWorkspaceFolder},target=/workspace/src/rotating_lidar_accumulator,type=bind",
+  "workspaceFolder": "/workspace/src/scan_accumulator",
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspace/src/scan_accumulator,type=bind",
 
   "runArgs": [
     "--net=host",
@@ -29,7 +29,7 @@
   },
 
   "mounts": [
-    "source=rotating_lidar_accumulator-ccache,target=/home/dev/.ccache,type=volume"
+    "source=scan_accumulator-ccache,target=/home/dev/.ccache,type=volume"
   ],
 
   "postCreateCommand": "sudo chown -R dev:dev /home/dev/.ccache && rosdep update",
@@ -48,7 +48,7 @@
         "terminal.integrated.defaultProfile.linux": "bash",
         "cmake.configureOnOpen": false,
         "clangd.arguments": [
-          "--compile-commands-dir=/workspace/build/rotating_lidar_accumulator",
+          "--compile-commands-dir=/workspace/build/scan_accumulator",
           "--background-index",
           "--header-insertion=never"
         ],
