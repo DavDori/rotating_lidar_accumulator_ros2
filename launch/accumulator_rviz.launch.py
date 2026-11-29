@@ -38,7 +38,7 @@ def generate_launch_description():
         config_file_arg,
         launch_ros.actions.Node(
             package='scan_accumulator',
-            executable='accumulator',
+            executable='accumulator_node',
             output='screen',
             parameters=[param_config_path]  # Load parameters from the selected YAML file
         ),

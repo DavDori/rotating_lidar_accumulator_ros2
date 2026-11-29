@@ -42,7 +42,7 @@ def generate_launch_description():
         use_sim_time_arg,
         launch_ros.actions.Node(
             package='scan_accumulator',
-            executable='accumulator',
+            executable='accumulator_node',
             output='screen',
             parameters=[param_config_path, {'use_sim_time': use_sim_time}]  # Load parameters from the selected YAML file
         ),
