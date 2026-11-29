@@ -1,0 +1,11 @@
+accumulator_node:
+  ros__parameters:
+    topic:
+      out:
+        cloud: "/trip/pointcloud"
+      in:
+        scan: "/trip/scan"
+        lidar_frame_id: "trip/lidar_link" # rotating frame of the lidar, used with tf
+    pointcloud:
+      base_frame_id: "trip/lidar_pitch_link" # point cloud accumultare in this frame
+      max_scans: 8
