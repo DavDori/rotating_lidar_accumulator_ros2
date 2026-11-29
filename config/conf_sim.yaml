@@ -1,4 +1,4 @@
-point_cloud_accumulator:
+accumulator_node:
   ros__parameters:
     mech:
       lidar_frame_id: "trip/lidar_link" # rotating frame of the lidar, used with tf
